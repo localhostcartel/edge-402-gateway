@@ -1,5 +1,9 @@
 # edge-402-gateway
 
+[![CI](https://github.com/localhostcartel/edge-402-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/localhostcartel/edge-402-gateway/actions/workflows/ci.yml)
+
+**Live Gateway:** `https://gateway.apexsubnet.uk`
+
 A lightweight, sub-millisecond **HTTP `402 Payment Required`** machine-payable edge gateway built on **Cloudflare Workers**, **Web Crypto API (`HMAC-SHA256`)**, and **Workers KV**.
 
 `edge-402-gateway` sits in front of protected routes, passes human browser traffic seamlessly, challenges automated scrapers and AI agents with standardized machine-readable `402` payment challenges, and unlocks origin access once a cryptographically signed micropayment receipt is presented.
@@ -84,22 +88,26 @@ npm run dev     # Starts local Wrangler dev server (default: http://127.0.0.1:87
 
 ## Live `curl` Demo Walkthrough
 
-Replace `http://127.0.0.1:8787` with your deployed domain (e.g. `https://gateway.apexsubnet.uk`).
+Test directly against the live Cloudflare Workers deployment at `https://gateway.apexsubnet.uk` (or substitute `http://127.0.0.1:8787` when running `npm run dev` locally):
+
+```bash
+export GATEWAY_URL="https://gateway.apexsubnet.uk"
+```
 
 ### 1. Health Check
 ```bash
-curl -s http://127.0.0.1:8787/health | jq
+curl -s "$GATEWAY_URL/health" | jq
 ```
 
 ### 2. Automated Request Triggers `402 Payment Required`
 ```bash
-curl -i http://127.0.0.1:8787/v1/data/sample
+curl -i "$GATEWAY_URL/v1/data/sample"
 ```
 Response includes `402 Payment Required`, `X-Edge-Decision: CHALLENGE_402`, `X-Challenge-Nonce`, `X-Payment-Amount-Micros`, and JSON minting instructions.
 
 ### 3. Simulate Payment & Mint a Short-Lived Receipt
 ```bash
-RECEIPT=$(curl -s -X POST http://127.0.0.1:8787/v1/demo/mint \
+RECEIPT=$(curl -s -X POST "$GATEWAY_URL/v1/demo/mint" \
   -H "Content-Type: application/json" \
   -d '{"path":"/v1/data/sample","clientLabel":"reviewer-curl"}' \
   | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.receipt);")
@@ -107,7 +115,7 @@ RECEIPT=$(curl -s -X POST http://127.0.0.1:8787/v1/demo/mint \
 
 ### 4. Unlock Protected Origin Access
 ```bash
-curl -i -H "X-Payment-Receipt: $RECEIPT" http://127.0.0.1:8787/v1/data/sample
+curl -i -H "X-Payment-Receipt: $RECEIPT" "$GATEWAY_URL/v1/data/sample"
 ```
 Response returns `200 OK` with edge telemetry headers:
 - `X-Edge-Decision: ALLOW_PAID`
@@ -117,12 +125,12 @@ Response returns `200 OK` with edge telemetry headers:
 
 ### 5. Replay Same Single-Use Receipt (`401 REJECT_REPLAY`)
 ```bash
-curl -i -H "X-Payment-Receipt: $RECEIPT" http://127.0.0.1:8787/v1/data/sample
+curl -i -H "X-Payment-Receipt: $RECEIPT" "$GATEWAY_URL/v1/data/sample"
 ```
 
 ### 6. Human Browser Pass-Through
 ```bash
-curl -i http://127.0.0.1:8787/v1/data/sample \
+curl -i "$GATEWAY_URL/v1/data/sample" \
   -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/133.0.0.0 Safari/537.36" \
   -H "Accept: text/html,application/xhtml+xml" \
   -H "Accept-Language: en-US,en;q=0.9" \
@@ -135,6 +143,7 @@ curl -i http://127.0.0.1:8787/v1/data/sample \
 
 1. Create KV namespaces and update `wrangler.toml`:
    ```bash
+   npx wrangler kv namespace create GATEWAY_KV --env production
    npx wrangler kv namespace create GATEWAY_KV
    npx wrangler kv namespace create GATEWAY_KV --preview
    ```

@@ -35,8 +35,8 @@ ALLOW_DEMO_MINT = "true"
 # and `npx wrangler kv namespace create GATEWAY_KV --preview`
 [[kv_namespaces]]
 binding = "GATEWAY_KV"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
-preview_id = "REPLACE_WITH_PREVIEW_KV_NAMESPACE_ID"
+id = "5ccd50594ec84c3c9ebd4d88ff6803d2"
+preview_id = "b5f9c4ee5fdc4bd6bce1381184ab4995"
 
 [env.production]
 name = "edge-402-gateway-prod"
@@ -60,4 +60,4 @@ ALLOW_DEMO_MINT = "true"
 
 [[env.production.kv_namespaces]]
 binding = "GATEWAY_KV"
-id = "REPLACE_WITH_PROD_KV_NAMESPACE_ID"
+id = "2a314e9d93ef4f6d91519e95e2916678"
