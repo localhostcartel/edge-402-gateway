@@ -1,0 +1,8 @@
+# Local Wrangler Secrets — Copy to `.dev.vars` and never commit `.dev.vars`
+# Generate a strong 256-bit secret with: openssl rand -hex 32
+
+GATEWAY_HMAC_SECRET="replace-with-64-char-hex-secret-do-not-commit"
+
+# Optional: Shared secret forwarded to your protected upstream origin (X-Origin-Auth)
+# Leave empty when running in standalone mock origin mode
+ORIGIN_SHARED_SECRET=""

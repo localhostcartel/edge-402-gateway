@@ -1,0 +1,63 @@
+# Cloudflare Workers configuration for edge-402-gateway
+# Free-Tier compatible: zero Durable Objects, zero paid Workers features.
+# Secrets (GATEWAY_HMAC_SECRET, ORIGIN_SHARED_SECRET) belong in `.dev.vars` locally
+# and `wrangler secret put <NAME>` in production.
+
+name = "edge-402-gateway"
+main = "src/index.ts"
+compatibility_date = "2025-03-01"
+workers_dev = true
+
+[observability]
+enabled = true
+
+[vars]
+ENVIRONMENT = "development"
+# "mock" serves built-in deterministic JSON payloads; "proxy" forwards to UPSTREAM_ORIGIN
+ORIGIN_MODE = "mock"
+UPSTREAM_ORIGIN = ""
+# Comma-separated route prefixes gated by the HTTP 402 classifier
+PROTECTED_PATH_PREFIXES = "/v1/data,/api/"
+# Challenge & receipt lifetimes (seconds)
+CHALLENGE_TTL_SECONDS = "300"
+RECEIPT_TTL_SECONDS = "300"
+# Default price per request in USD micro-units (1000 = $0.001)
+DEFAULT_PRICE_USD_MICROS = "1000"
+# Token usage mode: "single-use" (strict nonce burn) or "metered" (quota-limited)
+TOKEN_USAGE_MODE = "single-use"
+# KV-backed per-client metered rate limit
+RATE_LIMIT_MAX_REQUESTS = "30"
+RATE_LIMIT_WINDOW_SECONDS = "60"
+# Allow POST /v1/demo/mint for portfolio/reviewer curl testing
+ALLOW_DEMO_MINT = "true"
+
+# Create via: `npx wrangler kv namespace create GATEWAY_KV`
+# and `npx wrangler kv namespace create GATEWAY_KV --preview`
+[[kv_namespaces]]
+binding = "GATEWAY_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+preview_id = "REPLACE_WITH_PREVIEW_KV_NAMESPACE_ID"
+
+[env.production]
+name = "edge-402-gateway-prod"
+workers_dev = false
+routes = [
+  { pattern = "gateway.apexsubnet.uk", custom_domain = true }
+]
+
+[env.production.vars]
+ENVIRONMENT = "production"
+ORIGIN_MODE = "mock"
+UPSTREAM_ORIGIN = ""
+PROTECTED_PATH_PREFIXES = "/v1/data,/api/"
+CHALLENGE_TTL_SECONDS = "300"
+RECEIPT_TTL_SECONDS = "300"
+DEFAULT_PRICE_USD_MICROS = "1000"
+TOKEN_USAGE_MODE = "single-use"
+RATE_LIMIT_MAX_REQUESTS = "60"
+RATE_LIMIT_WINDOW_SECONDS = "60"
+ALLOW_DEMO_MINT = "true"
+
+[[env.production.kv_namespaces]]
+binding = "GATEWAY_KV"
+id = "REPLACE_WITH_PROD_KV_NAMESPACE_ID"
