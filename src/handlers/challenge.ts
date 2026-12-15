@@ -57,6 +57,7 @@ export function createPaymentChallengeResponse(
     status: 402,
     headers: {
       "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
       [HEADERS.PAYMENT_REQUIRED]: challengeHeaderValue,
       [HEADERS.CHALLENGE_NONCE]: nonce,
       [HEADERS.PAYMENT_AMOUNT_MICROS]: String(amountUsdMicros),

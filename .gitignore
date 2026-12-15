@@ -11,6 +11,10 @@ node_modules/
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.secret
+*.local
 
 # Build & Test Outputs
 dist/

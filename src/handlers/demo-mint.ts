@@ -22,7 +22,10 @@ function jsonError(status: number, error: string, message: string): Response {
     },
     {
       status,
-      headers: { "Cache-Control": "no-store" },
+      headers: {
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
     }
   );
 }
@@ -153,6 +156,7 @@ export async function handleDemoMint(
     status: 200,
     headers: {
       "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
       [HEADERS.EDGE_DECISION]: "DEMO_MINT",
     },
   });

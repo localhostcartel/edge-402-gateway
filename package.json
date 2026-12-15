@@ -5,6 +5,23 @@
   "private": false,
   "type": "module",
   "license": "MIT",
+  "homepage": "https://gateway.apexsubnet.uk",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/localhostcartel/edge-402-gateway.git"
+  },
+  "bugs": {
+    "url": "https://github.com/localhostcartel/edge-402-gateway/issues"
+  },
+  "keywords": [
+    "cloudflare-workers",
+    "http-402",
+    "edge-gateway",
+    "web-crypto",
+    "micropayments",
+    "rate-limiting",
+    "typescript"
+  ],
   "engines": {
     "node": ">=20.0.0"
   },

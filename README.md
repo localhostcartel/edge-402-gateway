@@ -167,3 +167,10 @@ curl -i "$GATEWAY_URL/v1/data/sample" \
 | `X-Verify-Latency-Ms` | Stateless Web Crypto signature + claim verification time in milliseconds |
 | `X-Quota-Remaining` | Remaining requests in the current KV fixed window |
 | `X-Payment-Required` | Challenge scheme, micro-USD price, nonce, and expiration |
+
+---
+
+## Security & License
+
+- **Security Policy:** See [SECURITY.md](./SECURITY.md) for the cryptographic model, KV consistency trade-offs, secret hygiene, and vulnerability reporting. Note: set `ALLOW_DEMO_MINT = "false"` when protecting commercial origins.
+- **License:** Released under the [MIT License](./LICENSE).

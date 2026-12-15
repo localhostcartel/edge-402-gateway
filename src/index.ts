@@ -68,7 +68,13 @@ export default {
           originMode: config.originMode,
           tokenUsageMode: config.tokenUsageMode,
         },
-        { status: 200 }
+        {
+          status: 200,
+          headers: {
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+          },
+        }
       );
     }
 
@@ -122,6 +128,7 @@ export default {
           status,
           headers: {
             "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
             [HEADERS.EDGE_DECISION]: decision,
             [HEADERS.TRAFFIC_CLASS]: "paid_agent",
             [HEADERS.VERIFY_LATENCY_MS]: String(verification.verifyLatencyMs),
@@ -150,6 +157,7 @@ export default {
           status: 401,
           headers: {
             "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
             [HEADERS.EDGE_DECISION]: "REJECT_REPLAY",
             [HEADERS.TRAFFIC_CLASS]: "paid_agent",
             [HEADERS.VERIFY_LATENCY_MS]: String(verification.verifyLatencyMs),
@@ -178,6 +186,7 @@ export default {
           status: 429,
           headers: {
             "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
             "Retry-After": String(retryAfterSeconds),
             [HEADERS.EDGE_DECISION]: "RATE_LIMITED",
             [HEADERS.TRAFFIC_CLASS]: "paid_agent",
